@@ -283,5 +283,4 @@ This project is created for educational and demonstration purposes.
 - **Database Init**: https://saas-notes-nu.vercel.app/api/init
 
 For questions or support, please refer to the code comments or create an issue.
-#   s a a s - n o t e s  
- 
+#
