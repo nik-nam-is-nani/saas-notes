@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Notes API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        button { padding: 10px 20px; margin: 5px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        pre { background: #f3f4f6; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        .success { color: #059669; }
+        .error { color: #dc2626; }
+    </style>
+</head>
+<body>
+    <h1>🧪 SaaS Notes API Test</h1>
+    <p>Test the deployed API endpoints:</p>
+    
+    <div>
+        <button onclick="testHealth()">Test Health Endpoint</button>
+        <button onclick="initDatabase()">Initialize Database</button>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'https://saas-notes-nu.vercel.app/api';
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(title, data, isError = false) {
+            const div = document.createElement('div');
+            div.innerHTML = `
+                <h3 class="${isError ? 'error' : 'success'}">${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+                <hr>
+            `;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+        }
+        
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                addResult('✅ Health Check', { status: response.status, data });
+            } catch (error) {
+                addResult('❌ Health Check Failed', { error: error.message }, true);
+            }
+        }
+        
+        async function initDatabase() {
+            try {
+                const response = await fetch(`${API_BASE}/init`, { method: 'POST' });
+                const data = await response.json();
+                addResult('🛠️ Database Initialization', { status: response.status, data });
+            } catch (error) {
+                addResult('❌ Database Init Failed', { error: error.message }, true);
+            }
+        }
+        
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@acme.test',
+                        password: 'password'
+                    })
+                });
+                const data = await response.json();
+                addResult('🔐 Login Test', { status: response.status, data });
+            } catch (error) {
+                addResult('❌ Login Failed', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
